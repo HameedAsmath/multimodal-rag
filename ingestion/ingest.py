@@ -1,22 +1,21 @@
-from dotenv import load_dotenv
-
-import os
+from google.genai import types
+from qdrant_client.models import PointStruct
+from clients import gemini_client, qdrant_client
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from google import genai
+from config import (
+    COLLECTION_NAME,
+    VECTOR_SIZE,
+    EMBED_MODEL,
+    CHUNK_SIZE,
+    CHUNK_OVERLAP,
+    BATCH_SIZE,
+)
 
-from google.genai import types
 
-from qdrant_client import QdrantClient
-from qdrant_client.models import  PointStruct
-
-load_dotenv()
 FILE_PATH = "Data/sample.txt"
-COLLECTION_NAME = "rag_learning"
-CHUNK_SIZE = 500
-CHUNK_OVERLAP = 100
-VECTOR_SIZE = 768
+
 
 # step 1: creating a chunk
 with open(FILE_PATH, "r", encoding="utf-8") as f:
@@ -29,18 +28,6 @@ splitter = RecursiveCharacterTextSplitter(
 
 chunks = splitter.split_text(full_text)
 
-gemini_api_key = os.getenv("GEMINI_API_KEY")
-
-gemini_client = genai.Client(api_key=gemini_api_key)
-
-qdrant_url = os.getenv("QDRANT_CLUSTER_ENDPOINT")
-qdrant_apikey = os.getenv("QDRANT_API_KEY")
-
-qdrant_client = QdrantClient(
-    url=qdrant_url,
-    api_key=qdrant_apikey,
-)
-
 points = []
 
 BATCH_SIZE = 100
@@ -49,7 +36,7 @@ BATCH_SIZE = 100
 for i in range(0, len(chunks), BATCH_SIZE):
     batch = chunks[i:i+BATCH_SIZE]
     result = gemini_client.models.embed_content(
-        model="gemini-embedding-001",
+        model=EMBED_MODEL,
         contents=batch,
         config=types.EmbedContentConfig(
             output_dimensionality=VECTOR_SIZE,
