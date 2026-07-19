@@ -1,0 +1,11 @@
+Kubernetes Architecture — Core Concepts
+
+Kubernetes is a container orchestration platform that automates the deployment, scaling, and management of containerized applications. A Kubernetes cluster consists of a control plane and a set of worker nodes. The control plane makes global decisions about the cluster, while the worker nodes run the actual application workloads.
+
+The smallest deployable unit in Kubernetes is the Pod. A Pod wraps one or more containers that share the same network namespace and storage. Containers inside the same Pod can talk to each other over localhost. Pods are ephemeral by design; when a Pod dies, it is not resurrected, and a new Pod is created in its place with a new identity.
+
+Because Pods are ephemeral, their IP addresses change over time. A Service provides a stable network endpoint in front of a group of Pods, load balancing traffic across them. Services select their target Pods using labels, so any Pod carrying the matching label is automatically included in the pool without manual reconfiguration.
+
+Deployments manage the lifecycle of Pods. A Deployment describes the desired state, such as the number of replicas and the container image to run. The Deployment controller continuously compares the desired state with the actual state and takes action to reconcile any difference. This reconciliation loop is the core mechanism behind Kubernetes self-healing and rolling updates.
+
+Configuration and secrets are kept separate from container images. ConfigMaps hold non-sensitive configuration data, while Secrets hold sensitive values such as passwords and API keys. Both can be mounted into Pods as files or exposed as environment variables, allowing the same image to run unchanged across development, staging, and production.
