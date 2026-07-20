@@ -4,14 +4,7 @@ from clients import gemini_client, qdrant_client
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from config import (
-    COLLECTION_NAME,
-    VECTOR_SIZE,
-    EMBED_MODEL,
-    CHUNK_SIZE,
-    CHUNK_OVERLAP,
-    BATCH_SIZE,
-)
+from config import settings
 
 
 FILE_PATH = "Data/sample.txt"
@@ -22,8 +15,8 @@ with open(FILE_PATH, "r", encoding="utf-8") as f:
     full_text = f.read()
 
 splitter = RecursiveCharacterTextSplitter(
-    chunk_size=CHUNK_SIZE,
-    chunk_overlap=CHUNK_OVERLAP,
+    chunk_size=settings.CHUNK_SIZE,
+    chunk_overlap=settings.CHUNK_OVERLAP,
 )
 
 chunks = splitter.split_text(full_text)
@@ -36,10 +29,10 @@ BATCH_SIZE = 100
 for i in range(0, len(chunks), BATCH_SIZE):
     batch = chunks[i:i+BATCH_SIZE]
     result = gemini_client.models.embed_content(
-        model=EMBED_MODEL,
+        model=settings.EMBED_MODEL,
         contents=batch,
         config=types.EmbedContentConfig(
-            output_dimensionality=VECTOR_SIZE,
+            output_dimensionality=settings.VECTOR_SIZE,
             task_type="RETRIEVAL_DOCUMENT",
         ),
     )
@@ -54,9 +47,9 @@ for i in range(0, len(chunks), BATCH_SIZE):
 
 # step 3: adding the points to the collection
 qdrant_client.upsert(
-    collection_name=COLLECTION_NAME,
+    collection_name=settings.COLLECTION_NAME,
     points=points
 )
 
-collection = qdrant_client.get_collection(COLLECTION_NAME)
+collection = qdrant_client.get_collection(settings.COLLECTION_NAME)
 print(collection.points_count)

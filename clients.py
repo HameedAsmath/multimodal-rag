@@ -2,12 +2,12 @@ from google import genai
 
 from qdrant_client import QdrantClient
 
-import config
+from config import settings
 
 
-gemini_client = genai.Client(api_key=config.GEMINI_API_KEY)
+gemini_client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
 qdrant_client = QdrantClient(
-    url=config.QDRANT_CLUSTER_ENDPOINT,
-    api_key=config.QDRANT_API_KEY,
+    url=settings.QDRANT_CLUSTER_ENDPOINT,
+    api_key=settings.QDRANT_API_KEY,
 )

@@ -1,24 +1,16 @@
-from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
+class Settings(BaseSettings):
+    QDRANT_CLUSTER_ENDPOINT: str
+    QDRANT_API_KEY: str
+    GEMINI_API_KEY: str
 
-import os
+    COLLECTION_NAME: str = "rag_learning"
+    VECTOR_SIZE: int = 768
+    EMBED_MODEL: str = "gemini-embedding-001"
+    CHUNK_SIZE: int = 500
+    CHUNK_OVERLAP: int = 100
+    BATCH_SIZE: int = 100
 
-load_dotenv()
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-QDRANT_CLUSTER_ENDPOINT = os.getenv("QDRANT_CLUSTER_ENDPOINT")
-
-QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
-
-
-COLLECTION_NAME = "rag_learning"
-
-VECTOR_SIZE = 768
-
-EMBED_MODEL = "gemini-embedding-001"
-
-CHUNK_SIZE = 500
-CHUNK_OVERLAP = 100
-
-BATCH_SIZE = 100
+settings = Settings()

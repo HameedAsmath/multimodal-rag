@@ -1,10 +1,6 @@
 from google.genai import types
 from clients import gemini_client, qdrant_client
-from config import (
-    COLLECTION_NAME,
-    VECTOR_SIZE,
-    EMBED_MODEL,
-)
+from config import settings
 
 
 
@@ -15,10 +11,10 @@ TOP_RESULTS = 3
 
 
 result = gemini_client.models.embed_content(
-    model=EMBED_MODEL,
+    model=settings.EMBED_MODEL,
     contents=[QUESTION],
     config=types.EmbedContentConfig(
-        output_dimensionality=VECTOR_SIZE,
+        output_dimensionality=settings.VECTOR_SIZE,
         task_type="RETRIEVAL_QUERY",
     ),
 )
@@ -26,7 +22,7 @@ result = gemini_client.models.embed_content(
 query_vector = result.embeddings[0].values
 
 search_result = qdrant_client.query_points(
-    collection_name=COLLECTION_NAME,
+    collection_name=settings.COLLECTION_NAME,
     query=query_vector,
     limit=TOP_RESULTS,
     with_payload=True,
