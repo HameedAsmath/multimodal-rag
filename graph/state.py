@@ -1,11 +1,12 @@
 # graph/state.py
-from typing import TypedDict, List, Optional
+import operator
+from typing import TypedDict, List, Annotated
 
 
 class RAGState(TypedDict):
     question: str
-    
-    history: List[dict]
+
+    history: Annotated[List[dict], operator.add]
 
     route: str
 

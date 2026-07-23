@@ -34,7 +34,7 @@ def responder_node(state):
             f"User question: {state['question']}"
         )
 
-        response = llm_client.chat.completions.create(
+        response = groq_client.chat.completions.create(
             model=settings.LLM_MODEL,
             messages=[
                 {"role": "system", "content": RESPONDER_PROMPT},

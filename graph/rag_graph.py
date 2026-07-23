@@ -56,3 +56,7 @@ def answer_question(question, thread_id="default"):
             "route": final["route"],
             "sources": final.get("hits", []),
         }
+
+if __name__ == "__main__":
+    r = answer_question("how do they get a stable address?", thread_id="persist-test")
+    print(r["answer"])

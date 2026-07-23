@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     COLLECTION_NAME: str = "rag_learning"
     VECTOR_SIZE: int = 768
     EMBED_MODEL: str = "gemini-embedding-001"
-    LLM_MODEL: str = "llama-3.3-70b-versatile"
+    LLM_MODEL: str = "@rag-fallback/llama-3.3-70b-versatile"
     CHUNK_SIZE: int = 500
     CHUNK_OVERLAP: int = 100
     BATCH_SIZE: int = 100
