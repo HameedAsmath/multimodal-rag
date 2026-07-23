@@ -1,10 +1,12 @@
-from unittest import result
+import logfire
 from fastapi import FastAPI
-
 from ingestion.ingest import ingest_file
 from retrival.search import search_chunks
 
 app = FastAPI()
+logfire.configure()
+logfire.instrument_fastapi(app)
+
 
 @app.get("/")
 def home():

@@ -3,10 +3,12 @@ class Settings(BaseSettings):
     QDRANT_CLUSTER_ENDPOINT: str
     QDRANT_API_KEY: str
     GEMINI_API_KEY: str
+    PORTKEY_API_KEY: str
 
     COLLECTION_NAME: str = "rag_learning"
     VECTOR_SIZE: int = 768
     EMBED_MODEL: str = "gemini-embedding-001"
+    LLM_MODEL: str = "llama-3.3-70b-versatile"
     CHUNK_SIZE: int = 500
     CHUNK_OVERLAP: int = 100
     BATCH_SIZE: int = 100
