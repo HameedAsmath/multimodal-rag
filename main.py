@@ -2,6 +2,8 @@ import logfire
 from fastapi import FastAPI
 from ingestion.ingest import ingest_file
 from retrival.search import search_chunks
+from guardrails_rails import rails
+
 
 app = FastAPI()
 logfire.configure()
@@ -21,3 +23,13 @@ def ingest_endpoint():
 def search_endpoint(question: str, top_result: int = 3):
     results = search_chunks(question, top_result)
     return {"question": question, "results": results}
+
+@app.post("/chat")
+async def chat_endpoint(question: str, thread_id: str = "default"):
+    response = await rails.generate_async(
+        messages=[
+            {"role": "context", "content": {"thread_id": thread_id}},
+            {"role": "user", "content": question},
+        ]
+    )
+    return {"answer": response["content"]}

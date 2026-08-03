@@ -33,7 +33,7 @@ def responder_node(state):
             f"{context_block}"
             f"User question: {state['question']}"
         )
-
+        print("context_block", context_block)
         response = groq_client.chat.completions.create(
             model=settings.LLM_MODEL,
             messages=[
@@ -42,4 +42,5 @@ def responder_node(state):
             ],
             temperature=0,
         )
+        print("response", response.choices[0].message.content)
         return {"answer": response.choices[0].message.content}
