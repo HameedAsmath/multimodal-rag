@@ -4,6 +4,7 @@ class Settings(BaseSettings):
     QDRANT_API_KEY: str
     GEMINI_API_KEY: str
     PORTKEY_API_KEY: str
+    DATABASE_URL: str
 
     COLLECTION_NAME: str = "rag_learning"
     VECTOR_SIZE: int = 768

@@ -1,20 +1,22 @@
 # graph/rag_graph.py
 import logfire
-import sqlite3
-from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import StateGraph, START, END
+from psycopg_pool import ConnectionPool
+from langgraph.checkpoint.postgres import PostgresSaver
+from config import settings
 
 from graph.state import RAGState
 from graph.nodes.planner import planner_node
 from graph.nodes.retriever import retriever_node
 from graph.nodes.responder import responder_node
 
-conn = sqlite3.connect("checkpoints.db", check_same_thread=False)
-
-checkpointer = SqliteSaver(conn)
-
+pool = ConnectionPool(
+    conninfo=settings.DATABASE_URL,
+    max_size=20,
+    kwargs={"autocommit": True, "prepare_threshold": 0},
+)
+checkpointer = PostgresSaver(pool)
 checkpointer.setup()
-
 
 def route_after_planner(state: RAGState) -> str:
     if state["route"] == "CONVERSATIONAL":
