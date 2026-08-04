@@ -3,9 +3,23 @@ from fastapi import FastAPI
 from ingestion.ingest import ingest_file
 from retrival.search import search_chunks
 from guardrails_rails import rails
+from fastapi.middleware.cors import CORSMiddleware
+
 
 
 app = FastAPI()
+origins = [
+    "http://localhost:3000",
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 logfire.configure()
 logfire.instrument_fastapi(app)
 
