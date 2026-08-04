@@ -5,6 +5,8 @@ from retrival.search import search_chunks
 from guardrails_rails import rails
 from fastapi.middleware.cors import CORSMiddleware
 import os
+import psutil
+
 
 
 app = FastAPI()
@@ -48,3 +50,10 @@ async def chat_endpoint(question: str, thread_id: str = "default"):
         ]
     )
     return {"answer": response["content"]}
+
+
+@app.get("/debug/memory")
+def memory_usage():
+    process = psutil.Process(os.getpid())
+    mb = process.memory_info().rss / (1024 * 1024)
+    return {"memory_mb": round(mb, 2)}
