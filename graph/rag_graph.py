@@ -13,8 +13,12 @@ from graph.nodes.responder import responder_node
 pool = ConnectionPool(
     conninfo=settings.DATABASE_URL,
     max_size=20,
+    min_size=1,
+    max_idle=300,
+    check=ConnectionPool.check_connection,
     kwargs={"autocommit": True, "prepare_threshold": 0},
 )
+
 checkpointer = PostgresSaver(pool)
 checkpointer.setup()
 
