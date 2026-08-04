@@ -3,10 +3,17 @@ import logfire
 from flashrank import Ranker, RerankRequest
 from retrival.search import search_chunks
 
-ranker = Ranker(model_name="ms-marco-MiniLM-L-12-v2")
-
 CANDIDATE_COUNT = 15 # after vector search
 FINAL_COUNT = 5 # after ranking
+
+_ranker = None
+
+def get_ranker():
+    global _ranker
+    if _ranker is None:
+        with logfire.span("load flashrank model"):
+            _ranker = Ranker(model_name="ms-marco-MiniLM-L-12-v2")
+    return _ranker
 
 
 def retriever_node(state):
@@ -25,7 +32,7 @@ def retriever_node(state):
                 for i, c in enumerate(candidates)
             ]
 
-            reranked = ranker.rerank(RerankRequest(query=query, passages=passages))
+            reranked = get_ranker().rerank(RerankRequest(query=query, passages=passages))
 
             top = reranked[:FINAL_COUNT]
 
