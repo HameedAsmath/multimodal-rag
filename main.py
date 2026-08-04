@@ -4,12 +4,13 @@ from ingestion.ingest import ingest_file
 from retrival.search import search_chunks
 from guardrails_rails import rails
 from fastapi.middleware.cors import CORSMiddleware
-
+import os
 
 
 app = FastAPI()
 origins = [
     "http://localhost:3000",
+    os.environ.get("FRONTEND_URL", ""),
 ]
 app.add_middleware(
     CORSMiddleware,
