@@ -2,6 +2,9 @@ models:
   - type: main
     engine: groq
     model: openai/gpt-oss-20b
+    parameters:
+      model_kwargs:
+        include_reasoning: false
 
 instructions:
   - type: general

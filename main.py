@@ -4,6 +4,7 @@ from ingestion.ingest import ingest_file
 from retrival.search import search_chunks
 from guardrails_rails import rails
 from fastapi.middleware.cors import CORSMiddleware
+from graph.nodes.llm_utils import strip_reasoning
 import os
 import psutil
 
@@ -49,7 +50,7 @@ async def chat_endpoint(question: str, thread_id: str = "default"):
             {"role": "user", "content": question},
         ]
     )
-    return {"answer": response["content"]}
+    return {"answer": strip_reasoning(response["content"])}
 
 
 @app.get("/debug/memory")
