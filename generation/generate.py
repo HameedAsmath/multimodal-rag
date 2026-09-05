@@ -32,7 +32,7 @@ Question: {question}"""
         with logfire.span("groq generation"):
 
             response = groq_client.chat.completions.create(
-                model = "@rag-fallback/llama-3.3-70b-versatile",
+                model = "@rag-fallback/openai/gpt-oss-20b",
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": user_message},
