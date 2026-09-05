@@ -2,6 +2,7 @@
 import logfire
 from clients import groq_client
 from config import settings
+from graph.nodes.llm_utils import strip_reasoning
 
 
 RESPONDER_PROMPT = """You are a helpful assistant.
@@ -42,5 +43,6 @@ def responder_node(state):
             ],
             temperature=0,
         )
-        print("response", response.choices[0].message.content)
-        return {"answer": response.choices[0].message.content}
+        answer = strip_reasoning(response.choices[0].message.content)
+        print("response", answer)
+        return {"answer": answer}

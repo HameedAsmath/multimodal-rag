@@ -3,6 +3,7 @@ import json
 import logfire
 from clients import groq_client
 from config import settings
+from graph.nodes.llm_utils import strip_reasoning
 
 
 PLANNER_PROMPT = """You classify the user's message and prepare a search query.
@@ -36,7 +37,7 @@ def planner_node(state):
             temperature=0,
         )
 
-        raw = response.choices[0].message.content.strip()
+        raw = strip_reasoning(response.choices[0].message.content)
 
         # LLMs love wrapping JSON in ```json fences even when told not to.
         # Strip them before parsing.
