@@ -1,0 +1,59 @@
+# Multimodal RAG API on the VPS, behind the shared Caddy and Postgres (the "infra" stack must be running).
+#   docker compose up -d --build
+# .env on the server = the app's secrets + DB_PASSWORD (this app's user in the shared Postgres).
+name: multimodal-rag
+
+services:
+  api:
+    build: .
+    image: multimodal-rag
+    restart: unless-stopped
+    env_file: .env
+    environment:                        # wins over .env
+      DATABASE_URL: postgresql://multimodal_rag:${DB_PASSWORD:?set DB_PASSWORD in .env}@postgres:5432/multimodal_rag
+      QDRANT_CLUSTER_ENDPOINT: http://qdrant:6333
+    depends_on:
+      qdrant: { condition: service_healthy }
+    # No "ports": only Caddy can reach it, through the "web" network
+    networks:
+      default:                          # this app's private network: Qdrant
+      db:
+      web:
+        aliases: [multimodal-rag-api]   # Caddy proxies to this name
+    # Limits, so this app can't starve the others on the server
+    mem_limit: 1g
+    cpus: 2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  # Vector search. Not in the nightly backup: POST /ingest rebuilds it from Data/sample.txt
+  qdrant:
+    image: qdrant/qdrant:v1.18          # keep in step with qdrant-client in uv.lock
+    restart: unless-stopped
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?set QDRANT_API_KEY in .env}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    # No "ports", and only on this app's private network
+    networks: [default]
+    volumes:
+      - qdrant_data:/qdrant/storage
+    mem_limit: 512m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+networks:
+  web:
+    external: true
+  db:
+    external: true
+
+volumes:
+  qdrant_data:

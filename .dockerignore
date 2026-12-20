@@ -1,0 +1,12 @@
+# Secrets are passed at runtime (env_file in compose.yaml), never baked into the image
+.env
+.env.*
+.git
+.venv
+.logfire
+__pycache__
+*.py[oc]
+checkpoints.db
+Dockerfile
+compose.yaml
+.dockerignore

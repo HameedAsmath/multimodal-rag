@@ -3,7 +3,7 @@ from clients import gemini_client, qdrant_client
 from config import settings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from google.genai import types
-from qdrant_client.models import PointStruct
+from qdrant_client.models import Distance, PointStruct, VectorParams
 
 
 def ingest_file(file_path):
@@ -42,6 +42,15 @@ def ingest_file(file_path):
                     ))
 
         with logfire.span("upsert to qdrant"):
+            # A fresh Qdrant has no collection yet
+            if not qdrant_client.collection_exists(settings.COLLECTION_NAME):
+                qdrant_client.create_collection(
+                    collection_name=settings.COLLECTION_NAME,
+                    vectors_config=VectorParams(
+                        size=settings.VECTOR_SIZE,
+                        distance=Distance.COSINE,
+                    ),
+                )
             qdrant_client.upsert(
                 collection_name=settings.COLLECTION_NAME,
                 points=points,

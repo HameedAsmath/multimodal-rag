@@ -1,6 +1,7 @@
 import logfire
 
-from clients import groq_client
+from clients import chat_completion
+from config import settings
 
 from retrival.search import search_chunks
 
@@ -31,8 +32,8 @@ Question: {question}"""
 
         with logfire.span("groq generation"):
 
-            response = groq_client.chat.completions.create(
-                model = "@rag-fallback/openai/gpt-oss-20b",
+            response = chat_completion(
+                model=settings.LLM_MODEL,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": user_message},

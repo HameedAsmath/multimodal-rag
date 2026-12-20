@@ -1,7 +1,7 @@
 # graph/nodes/planner.py
 import json
 import logfire
-from clients import groq_client
+from clients import chat_completion
 from config import settings
 from graph.nodes.llm_utils import strip_reasoning
 
@@ -27,7 +27,7 @@ def planner_node(state):
             f"{turn['role']}: {turn['content']}" for turn in state.get("history", [])
         ) or "(no previous conversation)"
 
-        response = groq_client.chat.completions.create(
+        response = chat_completion(
             model=settings.LLM_MODEL,
             messages=[
                 {"role": "system", "content": PLANNER_PROMPT},

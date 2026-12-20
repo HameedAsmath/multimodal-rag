@@ -1,0 +1,6 @@
+# Goes in the shared Caddy's sites/ folder on the VPS (~/apps/loveable/deploy/infra/sites/)
+api.rag.asmath.online {
+	encode zstd gzip
+	# "multimodal-rag-api" is the API container's alias on the "web" network
+	reverse_proxy multimodal-rag-api:8000
+}

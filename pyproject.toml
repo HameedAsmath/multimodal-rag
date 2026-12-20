@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.128.8",
     "flashrank>=0.2.10",
     "google-genai>=1.47.0",
+    "groq>=0.37.1",
     "langchain>=0.3.30",
     "langchain-community>=0.3.31",
     "langchain-groq>=0.3.8",
@@ -17,7 +18,6 @@ dependencies = [
     "langgraph-checkpoint-sqlite>=2.0.11",
     "logfire[fastapi]>=4.32.1",
     "nemoguardrails>=0.17.0",
-    "portkey-ai>=2.3.3",
     "psutil>=7.2.2",
     "psycopg[binary,pool]>=3.2.13",
     "pydantic-settings>=2.11.0",
@@ -26,3 +26,7 @@ dependencies = [
     "qdrant-client>=1.16.1",
     "uvicorn>=0.39.0",
 ]
+
+[tool.uv]
+# The VPS's virtual CPU lacks SSE4 (x86-64-v2), which numpy 2.4+ wheels require
+constraint-dependencies = ["numpy<2.4"]

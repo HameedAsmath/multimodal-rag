@@ -1,6 +1,6 @@
 # graph/nodes/responder.py
 import logfire
-from clients import groq_client
+from clients import chat_completion
 from config import settings
 from graph.nodes.llm_utils import strip_reasoning
 
@@ -35,7 +35,7 @@ def responder_node(state):
             f"User question: {state['question']}"
         )
         print("context_block", context_block)
-        response = groq_client.chat.completions.create(
+        response = chat_completion(
             model=settings.LLM_MODEL,
             messages=[
                 {"role": "system", "content": RESPONDER_PROMPT},
