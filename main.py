@@ -13,7 +13,8 @@ import psutil
 app = FastAPI()
 origins = [
     "http://localhost:3000",
-    os.environ.get("FRONTEND_URL", ""),
+    # One or more frontend addresses, separated by commas
+    *[u.strip() for u in os.environ.get("FRONTEND_URL", "").split(",") if u.strip()],
 ]
 app.add_middleware(
     CORSMiddleware,
